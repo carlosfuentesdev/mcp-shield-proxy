@@ -33,7 +33,7 @@ import { startStdioProxy } from './proxy/stdio.js';
 import { createPalette, writeStderr, type Palette } from './ui/format.js';
 
 const NAME = 'mcp-shield-proxy';
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const HELP = `
 ${NAME} v${VERSION} — cortafuegos local para servidores MCP

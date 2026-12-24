@@ -222,7 +222,7 @@ if (inspection.verdict === 'blocked') { /* ... */ }
 
 ## Estado
 
-v0.1.0. Transporte stdio completo y probado de extremo a extremo. El transporte
+v0.2.0. Transporte stdio completo y probado de extremo a extremo. El transporte
 HTTP/SSE está implementado pero **sólo cubierto por tests unitarios**: falta
 validarlo contra servidores remotos reales antes de recomendarlo en producción.
 

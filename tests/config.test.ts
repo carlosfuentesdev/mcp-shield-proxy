@@ -53,6 +53,59 @@ describe('valores por defecto', () => {
   });
 });
 
+describe('secciones omitidas o a medias', () => {
+  it('una sección omitida trae todos sus valores por defecto', () => {
+    // Si una sección se quedara en `{}`, el proxy arrancaría sin protecciones y
+    // sin avisar: se comprueba el objeto entero, no solo algunos campos.
+    expect(configSchema.parse({ version: 1 })).toEqual({
+      version: 1,
+      server: 'desconocido',
+      tools: { default: 'allow', rules: [], hideBlocked: true },
+      secrets: {
+        enabled: true,
+        direction: 'both',
+        action: 'redact',
+        detectors: [
+          'aws',
+          'openai',
+          'anthropic',
+          'github',
+          'google',
+          'slack',
+          'stripe',
+          'jwt',
+          'private_key',
+          'generic_assignment',
+        ],
+        custom: [],
+        keepLast: 4,
+      },
+      injection: { enabled: true, action: 'warn', threshold: 5, custom: [] },
+      budget: { enabled: true, toolCallsPerMinute: 60, perTool: {} },
+      audit: {
+        enabled: true,
+        path: '~/.mcp-shield/audit.log',
+        sign: true,
+        includeArguments: false,
+      },
+      prompt: { fallback: 'block', timeoutMs: 30_000 },
+      log: { level: 'info', passthroughNonJson: false },
+    });
+  });
+
+  it('una sección a medias conserva lo escrito y completa el resto', () => {
+    const { secrets, budget } = configSchema.parse({
+      secrets: { keepLast: 0 },
+      budget: { perTool: { bash: 3 } },
+    });
+
+    expect(secrets.keepLast).toBe(0);
+    expect(secrets.enabled).toBe(true);
+    expect(secrets.detectors).toContain('private_key');
+    expect(budget).toEqual({ enabled: true, toolCallsPerMinute: 60, perTool: { bash: 3 } });
+  });
+});
+
 describe('validación', () => {
   it('rechaza una acción de herramienta desconocida', () => {
     expect(() =>

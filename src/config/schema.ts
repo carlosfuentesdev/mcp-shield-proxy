@@ -5,6 +5,11 @@
  * admite duda (no hay terminal para confirmar, el presupuesto se agota, el
  * fichero de configuración no existe), la elección por defecto es la que menos
  * daño puede causar. Un cortafuegos que se abre solo no es un cortafuegos.
+ *
+ * Las secciones usan `.prefault({})` y no `.default({})`: desde Zod 4, `default`
+ * devuelve el valor tal cual, sin rellenar los valores por defecto de dentro, y
+ * una sección omitida se quedaría vacía (sin detectores de secretos, sin tope de
+ * llamadas).
  */
 
 import { z } from 'zod';
@@ -93,7 +98,7 @@ export const configSchema = z.object({
        */
       hideBlocked: z.boolean().default(true),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Secretos y PII -------------------------------------------------------
   secrets: z
@@ -125,7 +130,7 @@ export const configSchema = z.object({
        */
       keepLast: z.number().int().min(0).max(8).default(4),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Inyección de prompts -------------------------------------------------
   injection: z
@@ -144,7 +149,7 @@ export const configSchema = z.object({
       threshold: z.number().int().min(1).max(100).default(5),
       custom: z.array(customInjectionPatternSchema).default([]),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Presupuesto de llamadas ---------------------------------------------
   budget: z
@@ -155,7 +160,7 @@ export const configSchema = z.object({
       /** Topes específicos por herramienta, para las más caras o peligrosas. */
       perTool: z.record(z.string(), z.number().int().min(1)).default({}),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Auditoría ------------------------------------------------------------
   audit: z
@@ -174,7 +179,7 @@ export const configSchema = z.object({
        */
       includeArguments: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Confirmación interactiva --------------------------------------------
   prompt: z
@@ -189,7 +194,7 @@ export const configSchema = z.object({
       /** Tiempo de espera de la respuesta humana. Al agotarse, se aplica `fallback`. */
       timeoutMs: z.number().int().min(1_000).max(600_000).default(30_000),
     })
-    .default({}),
+    .prefault({}),
 
   // --- Registro -------------------------------------------------------------
   log: z
@@ -204,7 +209,7 @@ export const configSchema = z.object({
        */
       passthroughNonJson: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type ShieldConfig = z.infer<typeof configSchema>;

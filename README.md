@@ -321,7 +321,7 @@ independently.
 ## Testing
 
 ```bash
-npm test          # 149 tests for this package
+npm test          # 151 tests for this package
 npm run typecheck # strict TypeScript
 ```
 
